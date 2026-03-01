@@ -76,7 +76,7 @@ class DashboardController extends Controller
 
         // Monthly attendance trend (last 6 months)
         $attendanceTrend = DB::table('attendances')
-            ->selectRaw('strftime("%Y-%m", date) as month, 
+            ->selectRaw('DATE_FORMAT("%Y-%m", date) as month, 
                         COUNT(CASE WHEN status IN ("present", "late", "half_day") THEN 1 END) as present,
                         COUNT(CASE WHEN status = "absent" THEN 1 END) as absent')
             ->where('date', '>=', now()->subMonths(6))
@@ -85,7 +85,7 @@ class DashboardController extends Controller
             ->get();
 
         // Headcount trend (last 6 months)
-        $headcountTrend = Employee::selectRaw('strftime("%Y-%m", hire_date) as month, COUNT(*) as count')
+        $headcountTrend = Employee::selectRaw('DATE_FORMAT("%Y-%m", hire_date) as month, COUNT(*) as count')
             ->where('hire_date', '>=', now()->subMonths(6))
             ->groupBy('month')
             ->orderBy('month')
