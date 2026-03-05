@@ -11,6 +11,7 @@
             ← Back to Employees
         </a>
     </div>
+    <x-alert />
 
     <x-card>
         <form action="{{ route('employees.store') }}" method="POST" class="space-y-6">
@@ -23,18 +24,30 @@
                     <div>
                         <x-label for="name" required>Full Name</x-label>
                         <x-input type="text" name="name" id="name" :value="old('name')" required />
+                        @error('name')
+                            <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                        @enderror
                     </div>
                     <div>
                         <x-label for="email" required>Email</x-label>
                         <x-input type="email" name="email" id="email" :value="old('email')" required />
+                        @error('email')
+                            <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                        @enderror
                     </div>
                     <div>
                         <x-label for="password" required>Password</x-label>
                         <x-input type="password" name="password" id="password" required />
+                        @error('password')
+                            <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                        @enderror
                     </div>
                     <div>
                         <x-label for="password_confirmation" required>Confirm Password</x-label>
                         <x-input type="password" name="password_confirmation" id="password_confirmation" required />
+                        @error('password_confirmation')
+                            <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                        @enderror
                     </div>
                     <div>
                         <x-label for="phone">Phone</x-label>
