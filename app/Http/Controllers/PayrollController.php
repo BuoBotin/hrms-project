@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class PayrollController extends Controller
 {
@@ -118,10 +119,11 @@ class PayrollController extends Controller
      * Store a new payroll record.
      */
     public function store(Request $request)
-    {
-        $this->authorize('create', Payroll::class);
+{
+    $this->authorize('create', Payroll::class);
 
-        $validated = $request->validate([
+    try {
+        $validated = Validator::make($request->all(), [
             'employee_id' => ['required', 'exists:employees,id'],
             'month' => ['required', 'integer', 'between:1,12'],
             'year' => ['required', 'integer', 'min:2000', 'max:' . (now()->year + 1)],
@@ -129,13 +131,13 @@ class PayrollController extends Controller
             'pay_period_end' => ['required', 'date', 'after_or_equal:pay_period_start'],
             'pay_date' => ['required', 'date', 'after_or_equal:pay_period_end'],
             'basic_salary' => ['required', 'numeric', 'min:0'],
-            'allowances' => ['nullable', 'numeric', 'min:0', 'default:0'],
-            'overtime_pay' => ['nullable', 'numeric', 'min:0', 'default:0'],
-            'bonus' => ['nullable', 'numeric', 'min:0', 'default:0'],
-            'deductions' => ['nullable', 'numeric', 'min:0', 'default:0'],
-            'tax' => ['nullable', 'numeric', 'min:0', 'default:0'],
+            'allowances' => ['nullable', 'numeric', 'min:0'],
+            'overtime_pay' => ['nullable', 'numeric', 'min:0'],
+            'bonus' => ['nullable', 'numeric', 'min:0'],
+            'deductions' => ['nullable', 'numeric', 'min:0'],
+            'tax' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
-        ]);
+        ])->validate(); // <-- This runs validation and returns the data array
 
         $basicSalary = (float) $validated['basic_salary'];
         $allowances = (float) ($validated['allowances'] ?? 0);
@@ -160,6 +162,7 @@ class PayrollController extends Controller
             'bonus' => $bonus,
             'deductions' => $deductions,
             'tax' => $tax,
+            'gross_pay' => $grossPay,
             'net_pay' => $netPay,
             'status' => 'draft',
             'notes' => $validated['notes'] ?? null,
@@ -167,7 +170,13 @@ class PayrollController extends Controller
 
         return redirect()->route('payroll.index')
             ->with('success', 'Payroll record created successfully.');
+
+    } catch (ValidationException $e) {
+        return redirect()->back()
+            ->withErrors($e->errors())
+            ->withInput();
     }
+}
 
     /**
      * Process payroll.
