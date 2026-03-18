@@ -19,6 +19,9 @@
                 <div>
                     <x-label for="employee_id" required>Employee</x-label>
                     <x-select name="employee_id" id="employee_id" :options="$employees->pluck('user.name', 'id')" :value="old('employee_id')" required />
+                    @error('employee_id')
+                        <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                    @enderror
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
@@ -40,14 +43,23 @@
                 <div>
                     <x-label for="pay_period_start" required>Pay Period Start</x-label>
                     <x-input type="date" name="pay_period_start" id="pay_period_start" :value="old('pay_period_start')" required />
+                    @error('pay_period_start')
+                        <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                    @enderror
                 </div>
                 <div>
                     <x-label for="pay_period_end" required>Pay Period End</x-label>
                     <x-input type="date" name="pay_period_end" id="pay_period_end" :value="old('pay_period_end')" required />
+                    @error('pay_period_end')
+                        <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                    @enderror
                 </div>
                 <div>
                     <x-label for="pay_date" required>Pay Date</x-label>
                     <x-input type="date" name="pay_date" id="pay_date" :value="old('pay_date')" required />
+                    @error('pay_date')
+                        <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                    @enderror
                 </div>
             </div>
 
@@ -57,6 +69,9 @@
                     <div>
                         <x-label for="basic_salary" required>Basic Salary ($)</x-label>
                         <x-input type="number" name="basic_salary" id="basic_salary" :value="old('basic_salary')" step="0.01" min="0" required />
+                        @error('basic_salary')
+                            <span class="field-error text-red-500">⚠ {{ $message }}</span>
+                        @enderror
                     </div>
                     <div>
                         <x-label for="allowances">Allowances ($)</x-label>

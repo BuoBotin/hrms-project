@@ -84,64 +84,70 @@ class EmployeeController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Employee::class);
+        try {
 
-        $validator = Validator::make($request->all(), [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'address' => ['nullable', 'string'],
-            'date_of_birth' => ['nullable', 'date', 'before:today'],
-            'department_id' => ['nullable', 'exists:departments,id'],
-            'position' => ['nullable', 'string', 'max:255'],
-            'hire_date' => ['nullable', 'date', 'before_or_equal:today'],
-            'employment_type' => ['nullable', 'in:full_time,part_time,contract,internship'],
-            'salary' => ['nullable', 'numeric', 'min:0'],
-            'manager_id' => ['nullable', 'exists:users,id'],
-            'office_location' => ['nullable', 'string', 'max:255'],
-            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:20'],
-            'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
-        ]);
-
-        $validator->validate();
-
-        // Create user
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'employee',
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'date_of_birth' => $request->date_of_birth,
-        ]);
-
-        // Create employee record
-        Employee::create([
-            'user_id' => $user->id,
-            'department_id' => $request->department_id,
-            'position' => $request->position,
-            'hire_date' => $request->hire_date,
-            'employment_type' => $request->employment_type ?? 'full_time',
-            'salary' => $request->salary,
-            'manager_id' => $request->manager_id,
-            'office_location' => $request->office_location,
-            'emergency_contact_name' => $request->emergency_contact_name,
-            'emergency_contact_phone' => $request->emergency_contact_phone,
-            'emergency_contact_relationship' => $request->emergency_contact_relationship,
-        ]);
-
-        $employee = Employee::where('user_id', $user->id)->first();
-
-        // Send notification to HR and Admin about new employee
-        $hrAndAdmins = User::whereIn('role', ['admin', 'hr_manager'])->get();
-        foreach ($hrAndAdmins as $hrUser) {
-            $hrUser->notify(new \App\Notifications\NewEmployeeJoined($employee));
+            $validator = Validator::make($request->all(), [
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+                'phone' => ['nullable', 'string', 'max:20'],
+                'address' => ['nullable', 'string'],
+                'date_of_birth' => ['nullable', 'date', 'before:today'],
+                'department_id' => ['nullable', 'exists:departments,id'],
+                'position' => ['nullable', 'string', 'max:255'],
+                'hire_date' => ['nullable', 'date', 'before_or_equal:today'],
+                'employment_type' => ['nullable', 'in:full_time,part_time,contract,internship'],
+                'salary' => ['nullable', 'numeric', 'min:0'],
+                'manager_id' => ['nullable', 'exists:users,id'],
+                'office_location' => ['nullable', 'string', 'max:255'],
+                'emergency_contact_name' => ['nullable', 'string', 'max:255'],
+                'emergency_contact_phone' => ['nullable', 'string', 'max:20'],
+                'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
+            ]);
+    
+            $validator->validate();
+    
+            // Create user
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => 'employee',
+                'phone' => $request->phone,
+                'address' => $request->address,
+                'date_of_birth' => $request->date_of_birth,
+            ]);
+    
+            // Create employee record
+            Employee::create([
+                'user_id' => $user->id,
+                'department_id' => $request->department_id,
+                'position' => $request->position,
+                'hire_date' => $request->hire_date,
+                'employment_type' => $request->employment_type ?? 'full_time',
+                'salary' => $request->salary,
+                'manager_id' => $request->manager_id,
+                'office_location' => $request->office_location,
+                'emergency_contact_name' => $request->emergency_contact_name,
+                'emergency_contact_phone' => $request->emergency_contact_phone,
+                'emergency_contact_relationship' => $request->emergency_contact_relationship,
+            ]);
+    
+            $employee = Employee::where('user_id', $user->id)->first();
+    
+            // Send notification to HR and Admin about new employee
+            $hrAndAdmins = User::whereIn('role', ['admin', 'hr_manager'])->get();
+            foreach ($hrAndAdmins as $hrUser) {
+                $hrUser->notify(new \App\Notifications\NewEmployeeJoined($employee));
+            }
+    
+            return redirect()->route('employees.index')
+                ->with('success', 'Employee created successfully.');
+        }  catch (ValidationException $e) {
+            return redirect()->back()
+                    ->withErrors($e->errors()) 
+                    ->withInput();
         }
-
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee created successfully.');
     }
 
     /**
