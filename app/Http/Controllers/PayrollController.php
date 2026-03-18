@@ -53,10 +53,10 @@ class PayrollController extends Controller
 
         // Summary
         $summary = [
-            'total_payroll' => $query->sum('net_pay'),
-            'total_employees' => $query->distinct('employee_id')->count(),
-            'paid' => $query->where('status', 'paid')->count(),
-            'pending' => $query->where('status', 'draft')->count(),
+            'total_payroll'   => (clone $query)->sum('net_pay'),
+            'total_employees' => (clone $query)->distinct('employee_id')->count(),
+            'paid'            => (clone $query)->where('status', 'paid')->count(),
+            'pending'         => (clone $query)->where('status', 'draft')->count(),
         ];
 
         return view('payroll.index', compact('payrolls', 'employees', 'departments', 'summary'));
